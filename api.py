@@ -1,35 +1,10 @@
 from flask import Flask, jsonify, request
+import sqlite3
 
 app = Flask(__name__)
 
 TOKEN = "bookworld123"
 
-sales_data = [
-    {
-        "country_code": "BE",
-        "country_name": "Belgium",
-        "total_orders": 30,
-        "total_quantity": 81
-    },
-    {
-        "country_code": "DE",
-        "country_name": "Germany",
-        "total_orders": 40,
-        "total_quantity": 110
-    },
-    {
-        "country_code": "ES",
-        "country_name": "Spain",
-        "total_orders": 28,
-        "total_quantity": 64
-    },
-    {
-        "country_code": "FR",
-        "country_name": "France",
-        "total_orders": 56,
-        "total_quantity": 130
-    }
-]
 
 @app.route("/health")
 def health():
@@ -37,6 +12,7 @@ def health():
         "status": "ok",
         "message": "API BookWorld opérationnelle"
     })
+
 
 @app.route("/sales-by-country")
 def sales_by_country():
@@ -48,7 +24,27 @@ def sales_by_country():
             "error": "Unauthorized"
         }), 401
 
-    return jsonify(sales_data)
+
+    conn = sqlite3.connect("bookworld_final.db")
+    conn.row_factory = sqlite3.Row
+
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT *
+        FROM sales_by_country
+    """)
+
+    rows = cursor.fetchall()
+
+    conn.close()
+
+    return jsonify(
+        [dict(row) for row in rows]
+    )
+
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+
