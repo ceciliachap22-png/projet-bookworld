@@ -1,208 +1,79 @@
-Projet BookWorld
-Objectif
-
-BookWorld est une entreprise fictive spécialisée dans la vente de livres en ligne.
-
-L'objectif de ce projet est de construire un pipeline de données permettant de :
-
-collecter des données depuis plusieurs sources ;
-nettoyer et enrichir les données ;
-produire une agrégation des ventes par pays ;
-stocker les résultats dans une base SQLite finale ;
-exposer les données via une API REST sécurisée par token.
-Technologies utilisées
-Python
-Pandas
-SQLite
-Requests
-BeautifulSoup
-Flask
-API Frankfurter
-Sources de données
-Fichier CSV
-
-Le fichier sales_raw.csv contient les commandes BookWorld :
-
-identifiant de commande ;
-date de commande ;
-pays ;
-canal de vente ;
-quantité ;
-remise appliquée ;
-informations client ;
-nom du livre.
-Base SQLite
-
-Le fichier bookworld_reference.db contient les tables de référence :
-
-countries
-
-Informations sur les pays :
-
-code pays ;
-nom du pays ;
-devise ;
-taux de TVA ;
-région.
-channels
-
-Informations sur les canaux de vente :
-
-site web ;
-application mobile ;
-marketplace.
-category_rules
-
-Règles métier associées aux catégories de livres.
-
-Scraping Web
-
-Les informations du catalogue sont récupérées depuis la première page du site :
-
-https://books.toscrape.com/
-
-Les données récupérées sont :
-
-titre du livre ;
-prix en livres sterling (GBP).
-API Frankfurter
-
-L'API Frankfurter est utilisée pour récupérer le taux de conversion GBP → EUR.
-
-Lien :
-
-https://api.frankfurter.app/
-
-Traitements réalisés
-
-Les traitements effectués dans le pipeline sont :
-
-lecture du fichier CSV ;
-extraction des données SQLite ;
-scraping du catalogue BooksToScrape ;
-récupération du taux de change GBP/EUR ;
-suppression des données personnelles conformément au RGPD ;
-vérification des doublons ;
-vérification des valeurs manquantes ;
-conversion des dates ;
-enrichissement des ventes avec les données du catalogue ;
-calcul du chiffre d'affaires en GBP ;
-conversion du chiffre d'affaires en EUR ;
-agrégation des ventes par pays.
-RGPD
-
-Les colonnes suivantes sont supprimées :
-
-customer_first_name
-customer_last_name
-
-Ces informations ne sont pas nécessaires à l'objectif métier du projet et ne sont donc pas conservées dans la base finale, conformément au principe de minimisation des données du RGPD.
-
-Installation des dépendances
-
-Installer les bibliothèques nécessaires :
-
-pip install pandas numpy matplotlib seaborn requests beautifulsoup4 flask
-Exécution du pipeline
-
-Ouvrir le notebook :
 
 
-jupyter notebook
+#  Projet BookWorld
+## Description 
+Ce projet a pour objectif de construire un pipeline de traitement de données permettant :
 
-Puis exécuter :
+- l'extraction des ventes depuis un fichier CSV ;
+- la lecture de données de référence depuis une base SQLite ;
+- le scraping des prix depuis le site BooksToScrape ;
+- la récupération du taux de change GBP/EUR via l'API Frankfurter ;
+- le calcul d'indicateurs métier ;
+- la création d'une base de données finale ;
+- l'exposition des résultats via une API REST Flask.
 
+## Installation
+Installer les dépendances : 
 
-CECILIAROGER_Projet_final_bookworld.ipynb
+``` pip install -r requirements.txt```
+
+## Exécution du pipeline 
+
+```python pipeline.py```
+ 
 
 Le pipeline :
 
-charge les données ;
-réalise les traitements ;
-produit l'agrégation finale ;
-génère la base SQLite finale.
-Base finale
+- charge les ventes depuis le CSV ;
+- récupère les données du référentiel SQLite ;
+- scrape les prix des livres ;
+- récupère le taux de change GBP/EUR ;
+- calcule les indicateurs métier ;
+- génère la base finale bookworld_final.db.
 
-Le pipeline génère :
+## Calcul du chiffre d'affaires 
+Le chiffre d'affaires est calculé selon la formule : 
+##  CA = Quantité x Prix unitaire x (1 - Taux de remise) 
+Le taux de change GBP/EUR est récupéré dynamiquement via l'API Frankfurter lors de l'exécution du pipeline.
+# Cas particuliers 
+### Code pays NL
+Le code pays NL est présent dans les ventes mais absent du référentiel countries.  
+Afin de conserver ces ventes dans les indicateurs, la valeur : 
+```Unknown```
+ est utilisée pour country_name
+### Code pays PT 
+Le code pays PT est présent dans le référentiel mais apparaît avec : 
+is_active = 0
+Les ventes ont néanmoins été conservées afin de ne pas altérer l'historique des données.
 
-bookworld_final.db
+# Lancement de l'API
 
-Cette base contient l'agrégation :
+```python api.py```
+ 
+# Vérification de l'API 
 
-sales_by_country
+```curl http://127.0.0.1:5000/health```
 
-avec les colonnes :
+Réponse attendue :
 
-country_code
-country_name
-total_orders
-total_quantity
-total_revenue_gbp
-total_revenue_eur
-API REST
-
-Le projet contient un fichier :
-
-
-api.py
-
-permettant d'exposer les données agrégées.
-
-Lancer l'API
-python api.py
-
-L'API démarre localement sur :
-
-http://127.0.0.1:5000
-Authentification
-
-L'accès à l'endpoint :
-
-GET /sales-by-country
- 
-
-nécessite un token.
-
-Token utilisé :
-
-bookworld123
-
-Exemple de header :
-
-HTTP
-Authorization: bookworld123
-Endpoints disponibles
-GET /health
-
-Vérifie le fonctionnement de l'API.
-
-Exemple :
-
-JSON
 {
-"status": "ok",
-"message": "API BookWorld opérationnelle"
+  "status": "ok",
+  "message": "API BookWorld opérationnelle"
 }
-GET /sales-by-country
+# Exemple avec authentification
 
-Retourne les ventes agrégées par pays.
+```curl -H "Authorization: bookworld123" http://127.0.0.1:5000/sales-by-country```
 
-Authentification requise via le header :
-
-HTTP
-Authorization: bookworld123
-
-
-Structure du projet
-
-
-Projet_BookWorld/
-│
-├── Projet_bookworld.ipynb
-├── queries.sql
-├── schema_final.sql
+# Structure du projet 
+.
 ├── api.py
-├── README.md
+├── pipeline.py
 ├── sales_raw.csv
 ├── bookworld_reference.db
-└── bookworld_final.db
+├── bookworld_final.db
+├── schema_final.sql
+├── queries.sql
+├── requirements.txt
+├── README.md
+└── notebook.ipynb
+

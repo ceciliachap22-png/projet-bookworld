@@ -1,39 +1,27 @@
 -- ======================================
 -- Projet BookWorld
--- Requêtes d'extraction SQLite
+-- Requêtes réellement utilisées
 -- ======================================
 
--- 1. Pays actifs
+-- Vérification des tables disponibles
 
-SELECT *
-FROM countries
-WHERE is_active = 1;
+SELECT name
+FROM sqlite_master
+WHERE type = 'table';
 
--- 2. Informations pays pour enrichissement
+-- Récupération des informations pays
+-- utilisées pour enrichir les ventes
 
 SELECT
     country_code,
     country_name,
     currency_code,
     vat_rate,
-    region
+    region,
+    is_active
 FROM countries;
 
--- 3. Canaux de vente actifs
-
-SELECT
-    channel_code,
-    channel_name,
-    acquisition_cost_gbp,
-    channel_group
-FROM channels
-WHERE is_active = 1;
-
--- 4. Catégories stratégiques
-
-SELECT
-    category_name,
-    margin_rate,
-    default_channel_code
-FROM category_rules
-WHERE strategic_flag = 1;
+-- Les tables channels et category_rules
+-- ont été consultées dans le cadre de l'exploration
+-- du référentiel mais ne sont pas utilisées
+-- dans la construction de la table finale.
