@@ -61,9 +61,12 @@ Réponse attendue :
   "message": "API BookWorld opérationnelle"
 }
 # Exemple avec authentification
-
+1. Démarrer l'API : 
+```python api.py```
+2. Ouvrir un nouveau terminal 
+3. Exécuter la requête suivante : 
 ```curl -H "Authorization: bookworld123" http://127.0.0.1:5000/sales-by-country```
-
+Cette requête permet d'obtenir les indicateurs de ventes agrégés par pays au format JSON.
 # Structure du projet 
 .
 ├── api.py
